@@ -229,8 +229,9 @@ class ChatModel with ChangeNotifier {
           },
           child: DraggableChatWindow(
               position: chatInitPos ?? chatWindowPosition,
-              width: 250,
-              height: 350,
+              // NEADESK : fenêtre de discussion plus grande.
+              width: isDesktop ? 380 : 300,
+              height: isDesktop ? 500 : 420,
               chatModel: this));
     });
     overlayState.insert(overlay);

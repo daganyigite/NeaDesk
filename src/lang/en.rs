@@ -352,5 +352,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("neadesk_in_call", "Voice call in progress"),
         ("neadesk_microphone", "Microphone"),
         ("neadesk_mic_denied", "Microphone access is needed for the voice call."),
+        ("neadesk_message_from_{}", "Message from {}"),
+        ("neadesk_new_message", "New message"),
     ].iter().cloned().collect();
 }
