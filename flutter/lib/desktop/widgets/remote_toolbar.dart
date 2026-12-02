@@ -2956,7 +2956,16 @@ class _VoiceCallMenu extends StatelessWidget {
               ffi: ffi,
             );
           default:
-            return Offstage();
+            // NEADESK : bouton « Appeler » visible, sans passer par le menu Chat.
+            return _IconMenuButton(
+              icon: const Icon(Icons.call_rounded,
+                  size: 18, color: Colors.white),
+              tooltip: 'neadesk_call',
+              onPressed: () =>
+                  bind.sessionRequestVoiceCall(sessionId: ffi.sessionId),
+              color: _ToolbarTheme.blueColor,
+              hoverColor: _ToolbarTheme.hoverBlueColor,
+            );
         }
       },
     );

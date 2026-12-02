@@ -799,8 +799,8 @@ class ConnectionManager extends StatelessWidget {
         ElevatedButton.icon(
           style: ButtonStyle(
               backgroundColor: MaterialStatePropertyAll(Colors.red)),
-          icon: const Icon(Icons.phone),
-          label: Text(translate("Stop")),
+          icon: const Icon(Icons.call_end_rounded),
+          label: Text(translate("Stop voice call")),
           onPressed: () {
             bind.cmCloseVoiceCall(id: client.id);
             gFFI.invokeMethod("cancel_notification", client.id);
@@ -859,24 +859,51 @@ class ConnectionManager extends StatelessWidget {
   List<Widget> _buildNewVoiceCallHint(
       BuildContext context, ServerModel serverModel, Client client) {
     return [
-      Text(
-        translate("android_new_voice_call_tip"),
-        style: Theme.of(context).textTheme.bodyMedium,
-      ).marginOnly(bottom: 5),
-      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-        TextButton(
-            child: Text(translate("Dismiss")),
-            onPressed: () {
-              serverModel.handleVoiceCall(client, false);
-            }).marginOnly(right: 15),
-        if (serverModel.approveMode != 'password')
-          ElevatedButton.icon(
-              icon: const Icon(Icons.check),
-              label: Text(translate("Accept")),
-              onPressed: () {
-                serverModel.handleVoiceCall(client, true);
-              }),
-      ])
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: NeaStyle.accent.withOpacity(0.14),
+          border: Border.all(color: NeaStyle.accent.withOpacity(0.5)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(children: [
+          const Icon(Icons.ring_volume_rounded,
+              size: 18, color: NeaStyle.accent),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text(translate('neadesk_incoming_call_{${client.name}}'),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600))),
+        ]),
+      ).marginOnly(bottom: 10),
+      // Pas de condition sur le mode d'acceptation : un appel se décroche
+      // toujours à la main.
+      Row(children: [
+        Expanded(
+          child: SizedBox(
+            height: 44,
+            child: OutlinedButton.icon(
+              style: NeaStyle.outlined(context),
+              icon: const Icon(Icons.call_end_rounded, size: 18),
+              label: Text(translate('neadesk_refuse')),
+              onPressed: () => serverModel.handleVoiceCall(client, false),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: SizedBox(
+            height: 44,
+            child: ElevatedButton.icon(
+              style: NeaStyle.primary(context),
+              icon: const Icon(Icons.call_rounded, size: 18),
+              label: Text(translate('neadesk_answer')),
+              onPressed: () => serverModel.handleVoiceCall(client, true),
+            ),
+          ),
+        ),
+      ]),
     ];
   }
 }

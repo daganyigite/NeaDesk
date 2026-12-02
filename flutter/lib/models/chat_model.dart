@@ -597,6 +597,13 @@ class ChatModel with ChangeNotifier {
 
   void onVoiceCallStarted() {
     _voiceCallStatus.value = VoiceCallStatus.connected;
+    // NEADESK : si le son était coupé, on le rétablit pour entendre l'autre.
+    if (!isConnManager) {
+      const option = 'disable-audio';
+      if (bind.sessionGetToggleOptionSync(sessionId: sessionId, arg: option)) {
+        bind.sessionToggleOption(sessionId: sessionId, value: option);
+      }
+    }
     if (isAndroid) {
       parent.target?.invokeMethod("on_voice_call_started");
     }

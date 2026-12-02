@@ -616,9 +616,28 @@ class ServerModel with ChangeNotifier {
     );
   }
 
-  handleVoiceCall(Client client, bool accept) {
-    parent.target?.invokeMethod("cancel_notification", client.id);
-    bind.cmHandleIncomingVoiceCall(id: client.id, accept: accept);
+  Future<void> handleVoiceCall(Client client, bool accept) async {
+    // NEADESK : sur téléphone, le micro doit être autorisé avant l'appel.
+    if (accept &&
+        isAndroid &&
+        !await AndroidPermissionManager.check(kRecordAudio)) {
+      if (!await AndroidPermissionManager.request(kRecordAudio)) {
+        showToast(translate('neadesk_mic_denied'));
+        accept = false;
+      }
+    }
+    if (isAndroid) {
+      parent.target?.invokeMethod("cancel_notification", client.id);
+    }
+    // NEADESK : accepter l'appel vaut accord pour faire passer le son,
+    // sinon l'autre personne n'entendrait rien.
+    if (accept && !client.audio) {
+      client.audio = true;
+      await bind.cmSwitchPermission(
+          connId: client.id, name: 'audio', enabled: true);
+      notifyListeners();
+    }
+    await bind.cmHandleIncomingVoiceCall(id: client.id, accept: accept);
   }
 
   showVoiceCallDialog(Client client) {

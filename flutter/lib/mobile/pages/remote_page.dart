@@ -876,7 +876,16 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   }
 
   showChatOptions(String id) async {
-    onPressVoiceCall() => bind.sessionRequestVoiceCall(sessionId: sessionId);
+    onPressVoiceCall() async {
+      // NEADESK : le micro du téléphone doit être autorisé pour parler.
+      if (isAndroid && !await AndroidPermissionManager.check(kRecordAudio)) {
+        if (!await AndroidPermissionManager.request(kRecordAudio)) {
+          showToast(translate('neadesk_mic_denied'));
+          return;
+        }
+      }
+      bind.sessionRequestVoiceCall(sessionId: sessionId);
+    }
     onPressEndVoiceCall() => bind.sessionCloseVoiceCall(sessionId: sessionId);
 
     makeTextMenu(String label, Widget icon, VoidCallback onPressed,

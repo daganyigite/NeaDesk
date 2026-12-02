@@ -846,11 +846,11 @@ class _CmControlPanel extends StatelessWidget {
                   );
                 },
                     icon: Icon(
-                      Icons.call_rounded,
+                      Icons.mic_rounded,
                       color: Colors.white,
                       size: 14,
                     ),
-                    text: "Audio input",
+                    text: "neadesk_microphone",
                     textColor: Colors.white),
               ),
               Expanded(
@@ -870,6 +870,21 @@ class _CmControlPanel extends StatelessWidget {
             ],
           ),
         ),
+        // NEADESK : bandeau « en appel ».
+        Offstage(
+          offstage: !client.inVoiceCall,
+          child: _callBanner(context, Icons.graphic_eq_rounded,
+              translate('neadesk_in_call'), NeaStyle.success(context)),
+        ),
+        // NEADESK : bandeau « appel entrant » au-dessus de Accepter / Refuser.
+        Offstage(
+          offstage: !client.incomingVoiceCall,
+          child: _callBanner(
+              context,
+              Icons.ring_volume_rounded,
+              translate('neadesk_incoming_call_{${client.name}}'),
+              NeaStyle.accent),
+        ),
         Offstage(
           offstage: !client.incomingVoiceCall,
           child: Row(
@@ -883,7 +898,7 @@ class _CmControlPanel extends StatelessWidget {
                       color: Colors.white,
                       size: 14,
                     ),
-                    text: "Accept",
+                    text: "neadesk_answer",
                     textColor: Colors.white),
               ),
               Expanded(
@@ -896,7 +911,7 @@ class _CmControlPanel extends StatelessWidget {
                     color: Colors.white,
                     size: 14,
                   ),
-                  text: "Dismiss",
+                  text: "neadesk_refuse",
                   textColor: Colors.white,
                 ),
               )
@@ -1129,11 +1144,35 @@ class _CmControlPanel extends StatelessWidget {
   }
 
   void handleVoiceCall(bool accept) {
-    bind.cmHandleIncomingVoiceCall(id: client.id, accept: accept);
+    gFFI.serverModel.handleVoiceCall(client, accept);
   }
 
   void closeVoiceCall() {
     bind.cmCloseVoiceCall(id: client.id);
+  }
+
+  Widget _callBanner(
+      BuildContext context, IconData icon, String text, Color color) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.14),
+        border: Border.all(color: color.withOpacity(0.5)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(text,
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: NeaStyle.text(context))),
+        ),
+      ]),
+    );
   }
 }
 
