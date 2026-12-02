@@ -22,7 +22,7 @@ Les versions de test se trouvent sur la page **[Releases → neadesk-test](https
 | Appareil | Fichier à prendre |
 |---|---|
 | Windows | `neadesk-…-x86_64.exe` (sans installation) ou `.msi` (installateur) |
-| Android | `neadesk-…-universal.apk` (tous les téléphones) |
+| Android (téléphones récents, 64 bits) | `neadesk-…-aarch64.apk` |
 
 **À savoir pour l'installation**
 
@@ -76,7 +76,7 @@ Les compilations se lancent à la main depuis l'onglet **Actions** du dépôt, e
 | Workflow | Contenu | Durée |
 |---|---|---|
 | **NEADESK Windows** (`neadesk-windows.yml`) | Windows x64 uniquement | ≈ 1 h |
-| **NEADESK Windows + Android** (`neadesk-win-android.yml`) | Windows x64 et Android | ≈ 1 h 15 |
+| **NEADESK Windows + Android** (`neadesk-win-android.yml`) | Windows x64 et Android 64 bits | ≈ 1 h |
 
 Une dernière étape renomme automatiquement les fichiers `rustdesk-*` en `neadesk-*` (script `.github/neadesk-renommer.sh`).
 
