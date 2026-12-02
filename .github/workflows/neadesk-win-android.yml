@@ -714,6 +714,27 @@ jobs:
           name: librustdesk.so.${{ matrix.job.target }}
           path: ./target/${{ matrix.job.target }}/release/liblibrustdesk.so
 
+      # NEADESK : Maven Central renvoie parfois « 429 Too Many Requests » aux
+      # machines GitHub. On passe par le miroir officiel de Google.
+      - name: Miroir Maven Central
+        shell: bash
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/neadesk-miroir.gradle <<'EOF'
+          def miroir = "https://maven-central.storage-download.googleapis.com/maven2/"
+          def corriger = { RepositoryHandler depots ->
+            depots.all { d ->
+              if (d instanceof MavenArtifactRepository &&
+                  d.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                d.url = miroir
+              }
+            }
+          }
+          beforeSettings { s -> corriger(s.pluginManagement.repositories); corriger(s.buildscript.repositories) }
+          settingsEvaluated { s -> corriger(s.dependencyResolutionManagement.repositories) }
+          allprojects { corriger(buildscript.repositories); corriger(repositories) }
+          EOF
+
       - name: Build rustdesk
         shell: bash
         env:
@@ -923,6 +944,27 @@ jobs:
         with:
           name: librustdesk.so.i686-linux-android
           path: ./flutter/android/app/src/main/jniLibs/x86
+
+      # NEADESK : Maven Central renvoie parfois « 429 Too Many Requests » aux
+      # machines GitHub. On passe par le miroir officiel de Google.
+      - name: Miroir Maven Central
+        shell: bash
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/neadesk-miroir.gradle <<'EOF'
+          def miroir = "https://maven-central.storage-download.googleapis.com/maven2/"
+          def corriger = { RepositoryHandler depots ->
+            depots.all { d ->
+              if (d instanceof MavenArtifactRepository &&
+                  d.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                d.url = miroir
+              }
+            }
+          }
+          beforeSettings { s -> corriger(s.pluginManagement.repositories); corriger(s.buildscript.repositories) }
+          settingsEvaluated { s -> corriger(s.dependencyResolutionManagement.repositories) }
+          allprojects { corriger(buildscript.repositories); corriger(repositories) }
+          EOF
 
       - name: Build rustdesk
         shell: bash
