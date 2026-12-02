@@ -8,7 +8,7 @@
   <a href="#licence">Licence</a>
 </p>
 
-NEADESK permet d'aider quelqu'un à distance, ou de se faire aider, en voyant et en contrôlant son écran. Il fonctionne sur **Windows, macOS, Linux et Android** ; l'application iPhone est prête mais pas encore publiée.
+NEADESK permet d'aider quelqu'un à distance, ou de se faire aider, en voyant et en contrôlant son écran. Il fonctionne sur **Windows** (PC) et **Android** (téléphones et tablettes).
 
 La personne aidée garde toujours la main : chaque demande de connexion doit être acceptée sur son écran, elle choisit les autorisations (souris et clavier, fichiers, son…) et peut couper la session à tout moment.
 
@@ -21,20 +21,13 @@ Les versions de test se trouvent sur la page **[Releases → neadesk-test](https
 
 | Appareil | Fichier à prendre |
 |---|---|
-| Windows (presque tous les PC) | `neadesk-…-x86_64.exe` (sans installation) ou `.msi` (installateur) |
-| Windows sur processeur ARM | `neadesk-…-aarch64.exe` ou `.msi` |
-| Mac récent (puce M1, M2, M3…) | `neadesk-…-aarch64.dmg` |
-| Mac Intel | `neadesk-…-x86_64.dmg` |
-| Linux Ubuntu / Debian | `neadesk-…-x86_64.deb` |
-| Autres Linux | `.AppImage`, `.rpm` ou `.flatpak` |
+| Windows | `neadesk-…-x86_64.exe` (sans installation) ou `.msi` (installateur) |
 | Android | `neadesk-…-universal.apk` (tous les téléphones) |
 
 **À savoir pour l'installation**
 
 - **Windows** : avant d'installer une nouvelle version, quittez NEADESK (clic droit sur son icône près de l'horloge → Quitter).
-- **Mac** : l'application n'est pas encore signée par Apple. À la première ouverture, faites un clic droit sur l'application puis **Ouvrir**.
 - **Android** : autorisez l'installation d'applications « de sources inconnues » quand le téléphone le demande.
-- **iPhone / iPad** : l'iPhone peut contrôler un autre appareil, mais ne peut pas être contrôlé (limite imposée par Apple). Sa publication demande un compte développeur Apple.
 
 ## Utiliser NEADESK
 
@@ -61,6 +54,8 @@ Pour que les connexions soient fluides, NEADESK s'appuie sur un serveur proche d
 
 Ce sont les programmes officiels et libres de [rustdesk-server](https://github.com/rustdesk/rustdesk-server). Ils tournent sur un PC du réseau (pour les tests) ou sur un serveur loué (VPS).
 
+**Installation sur Ubuntu** : copiez [`serveur/installer-ubuntu.sh`](serveur/installer-ubuntu.sh) sur le serveur puis lancez `sudo bash installer-ubuntu.sh`. Le script installe hbbs et hbbr, les fait démarrer tout seuls et affiche la clé à mettre dans NEADESK.
+
 **Ports à ouvrir** : TCP 21115 à 21119 et UDP 21116.
 
 **Réglage dans NEADESK** (sur chaque appareil) : Paramètres → Réseau → Serveur ID/Relais.
@@ -81,7 +76,7 @@ Les compilations se lancent à la main depuis l'onglet **Actions** du dépôt, e
 | Workflow | Contenu | Durée |
 |---|---|---|
 | **NEADESK Windows** (`neadesk-windows.yml`) | Windows x64 uniquement | ≈ 1 h |
-| **NEADESK Toutes plateformes** (`neadesk-all.yml`) | Windows, macOS, Linux, Android, iOS | ≈ 1 h 30 |
+| **NEADESK Windows + Android** (`neadesk-win-android.yml`) | Windows x64 et Android | ≈ 1 h 15 |
 
 Une dernière étape renomme automatiquement les fichiers `rustdesk-*` en `neadesk-*` (script `.github/neadesk-renommer.sh`).
 
