@@ -1308,6 +1308,10 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
+    // NEADESK : avec le serveur NEADESK intégré, ne jamais contacter admin.rustdesk.com.
+    if option_env!("RENDEZVOUS_SERVER").map_or(false, |s| !s.is_empty()) {
+        return format!("http://{}:{}", config::RENDEZVOUS_SERVERS[0], config::RENDEZVOUS_PORT - 2);
+    }
     "https://admin.rustdesk.com".to_owned()
 }
 
