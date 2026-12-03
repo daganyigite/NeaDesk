@@ -54,6 +54,8 @@ Pour que les connexions soient fluides, NEADESK s'appuie sur un serveur proche d
 
 Ce sont les programmes officiels et libres de [rustdesk-server](https://github.com/rustdesk/rustdesk-server). Ils tournent sur un PC du réseau (pour les tests) ou sur un serveur loué (VPS).
 
+**Installation sur Windows Server** (2025, 2022, ou Windows 10/11) : copiez le dossier [`serveur/`](serveur/) sur le serveur, puis clic droit sur `INSTALLER-SERVEUR.cmd` → **Exécuter en tant qu’administrateur**. Le script installe hbbs et hbbr dans `C:\NeaDesk-serveur`, les fait démarrer avec Windows, ouvre le pare-feu et affiche la clé à mettre dans NEADESK.
+
 **Installation sur Ubuntu** : copiez [`serveur/installer-ubuntu.sh`](serveur/installer-ubuntu.sh) sur le serveur puis lancez `sudo bash installer-ubuntu.sh`. Le script installe hbbs et hbbr, les fait démarrer tout seuls et affiche la clé à mettre dans NEADESK.
 
 **Ports à ouvrir** : TCP 21115 à 21119 et UDP 21116.
