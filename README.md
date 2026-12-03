@@ -58,7 +58,9 @@ Ce sont les programmes officiels et libres de [rustdesk-server](https://github.c
 
 **Installation sur Ubuntu** : copiez [`serveur/installer-ubuntu.sh`](serveur/installer-ubuntu.sh) sur le serveur puis lancez `sudo bash installer-ubuntu.sh`. Le script installe hbbs et hbbr, les fait démarrer tout seuls et affiche la clé à mettre dans NEADESK.
 
-**Ports à ouvrir** : TCP 21115 à 21119 et UDP 21116.
+**Ports à ouvrir** : TCP 21115 à 21117 et UDP 21116 (et aucun autre).
+
+**Sécurité** : les scripts vérifient l’empreinte SHA-256 des programmes téléchargés, n’acceptent que les appareils qui ont la clé du serveur (`-k _`), font tourner le serveur avec un compte sans droits administrateur et protègent la clé privée `id_ed25519`, qui ne doit jamais être publiée.
 
 **Réglage dans NEADESK** (sur chaque appareil) : Paramètres → Réseau → Serveur ID/Relais.
 

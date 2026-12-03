@@ -1,0 +1,61 @@
+NEADESK - SERVEUR POUR WINDOWS SERVER 2025
+==========================================
+
+Contenu du dossier
+------------------
+  INSTALLER-SERVEUR.cmd          a lancer en administrateur
+  installer-windows-server.ps1   le script d'installation (lance par le .cmd)
+  installer-ubuntu.sh            la meme chose pour un serveur Ubuntu
+  LISEZMOI.txt                   ce fichier
+
+Ce dossier ne contient AUCUNE information secrete. La cle privee n'y est pas.
+
+
+Installation en 4 etapes
+------------------------
+1. Donnez au serveur une adresse IP fixe sur votre reseau (ex. 192.168.1.10).
+
+2. (Conseille) Pour garder la cle de votre serveur actuel, copiez a cote de ce
+   fichier, PAR CLE USB, les deux fichiers de l'ancien serveur :
+       id_ed25519        (SECRET)
+       id_ed25519.pub    (public)
+   Les appareils deja regles continueront de fonctionner.
+
+3. Clic droit sur INSTALLER-SERVEUR.cmd > Executer en tant qu'administrateur.
+   A la fin, notez l'adresse IP publique et la cle publique affichees.
+
+4. Dans la box internet, redirigez vers l'adresse fixe du serveur :
+       TCP 21115, 21116, 21117
+       UDP 21116
+   N'ouvrez AUCUN autre port (surtout pas le Bureau a distance 3389).
+
+Desinstaller : dans PowerShell administrateur,
+   powershell -ExecutionPolicy Bypass -File installer-windows-server.ps1 -Desinstaller
+
+
+Securite mise en place par le script
+------------------------------------
+- Le fichier telecharge est verifie (empreinte SHA-256) : s'il a ete modifie,
+  l'installation s'arrete.
+- Seuls les appareils qui ont la cle de VOTRE serveur peuvent l'utiliser.
+  Un inconnu ne peut pas se servir de votre serveur.
+- Le serveur tourne avec le compte limite "Service local", sans droits
+  administrateur : meme en cas de faille, il ne peut pas prendre le controle
+  de Windows.
+- Le dossier C:\NeaDesk-serveur (avec la cle privee) n'est lisible que par
+  les administrateurs et ce compte.
+- Seuls les ports utiles sont ouverts dans le pare-feu.
+- Les sessions NEADESK sont chiffrees de bout en bout : le serveur met les
+  appareils en relation, il ne voit ni l'ecran ni les fichiers.
+
+
+Les bons reflexes
+-----------------
+- La cle privee id_ed25519 : une copie sur une cle USB rangee en lieu sur.
+  Jamais par WhatsApp, e-mail ou sur GitHub.
+- Windows Update active sur le serveur (mises a jour automatiques).
+- Un mot de passe administrateur long et unique pour le serveur.
+- Ne pas utiliser le serveur pour autre chose (navigation, e-mails...).
+- Ne pas exposer le Bureau a distance (port 3389) sur internet.
+- Verifier de temps en temps que tout tourne :
+    Planificateur de taches > "NEADESK hbbs" et "NEADESK hbbr" : En cours.

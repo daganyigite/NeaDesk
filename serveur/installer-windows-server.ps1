@@ -11,6 +11,13 @@
 #   4. ouvre les ports dans le pare-feu Windows ;
 #   5. affiche l'adresse du serveur et la clé à mettre dans NEADESK.
 #
+# Sécurité :
+#   - le fichier téléchargé est vérifié (empreinte SHA-256) avant d'être utilisé ;
+#   - seuls les appareils qui ont la clé du serveur peuvent l'utiliser (option -k) ;
+#   - le serveur tourne avec le compte limité « Service local », pas en administrateur ;
+#   - le dossier (et la clé privée) n'est lisible que par les administrateurs et ce compte ;
+#   - seuls les ports utiles sont ouverts (TCP 21115-21117, UDP 21116).
+#
 # Garder la même clé que l'ancien serveur : posez id_ed25519 et id_ed25519.pub
 # à côté de ce script AVANT de le lancer. Les appareils déjà réglés continueront de marcher.
 #
@@ -20,6 +27,8 @@ param([switch]$Desinstaller)
 
 $ErrorActionPreference = 'Stop'
 $Version = '1.1.16'
+# Empreinte du fichier officiel rustdesk-server-windows-x86_64-unsigned.zip (version 1.1.16).
+$Sha256 = 'B865A3A62FC8755B45480C508F1C4871C3338590408DDA8C58C7E9C373B7ADB0'
 $Dossier = 'C:\NeaDesk-serveur'
 $Programmes = @('hbbs', 'hbbr')
 
@@ -53,12 +62,22 @@ Supprimer-Taches
 
 Write-Host "==> Téléchargement de rustdesk-server $Version"
 New-Item -ItemType Directory -Force -Path $Dossier | Out-Null
+# Droits du dossier : administrateurs et SYSTEM (contrôle total), Service local (modification),
+# personne d'autre. Les SID évitent les noms traduits (Administrateurs / Administrators).
+icacls $Dossier /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-19:(OI)(CI)M' | Out-Null
 $tmp = Join-Path $env:TEMP "neadesk-serveur-$([guid]::NewGuid())"
 New-Item -ItemType Directory -Path $tmp | Out-Null
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $zip = Join-Path $tmp 'serveur.zip'
 Invoke-WebRequest -UseBasicParsing -OutFile $zip `
     -Uri "https://github.com/rustdesk/rustdesk-server/releases/download/$Version/rustdesk-server-windows-x86_64-unsigned.zip"
+$empreinte = (Get-FileHash -Algorithm SHA256 $zip).Hash
+if ($empreinte -ne $Sha256) {
+    Remove-Item $tmp -Recurse -Force
+    Write-Host "Fichier téléchargé non conforme (empreinte $empreinte). Installation annulée." -ForegroundColor Red
+    exit 1
+}
+Write-Host '    empreinte SHA-256 vérifiée'
 Expand-Archive -Path $zip -DestinationPath $tmp -Force
 foreach ($p in $Programmes) {
     Copy-Item (Join-Path $tmp "x86_64\$p.exe") $Dossier -Force
@@ -74,16 +93,21 @@ foreach ($f in @('id_ed25519', 'id_ed25519.pub')) {
     }
 }
 
+# Les fichiers copiés reprennent les droits restreints du dossier.
+icacls "$Dossier\*" /reset /T /Q | Out-Null
+
 Write-Host '==> Création des tâches de démarrage automatique'
 foreach ($p in $Programmes) {
     $exe = Join-Path $Dossier "$p.exe"
     # Boucle : si le programme s'arrête, il est relancé 5 secondes plus tard.
-    $commande = "while (`$true) { & '$exe'; Start-Sleep -Seconds 5 }"
+    # -k _ : refuse les appareils qui n'ont pas la clé de ce serveur.
+    $commande = "while (`$true) { & '$exe' -k _; Start-Sleep -Seconds 5 }"
     $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
         -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command `"$commande`"" `
         -WorkingDirectory $Dossier
     $declencheur = New-ScheduledTaskTrigger -AtStartup
-    $compte = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    # Compte limité « Service local » (S-1-5-19) : pas de droits administrateur.
+    $compte = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\LOCAL SERVICE' -LogonType ServiceAccount -RunLevel Limited
     $reglages = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) `
         -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable `
         -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
@@ -95,7 +119,7 @@ foreach ($p in $Programmes) {
 Write-Host '==> Ouverture des ports dans le pare-feu Windows'
 Get-NetFirewallRule -DisplayName 'NEADESK serveur*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
 New-NetFirewallRule -DisplayName 'NEADESK serveur TCP' -Direction Inbound -Action Allow `
-    -Protocol TCP -LocalPort '21115-21119' -Profile Any | Out-Null
+    -Protocol TCP -LocalPort '21115-21117' -Profile Any | Out-Null
 New-NetFirewallRule -DisplayName 'NEADESK serveur UDP' -Direction Inbound -Action Allow `
     -Protocol UDP -LocalPort 21116 -Profile Any | Out-Null
 
@@ -119,6 +143,8 @@ Write-Host " Adresse IP locale   : $ipLocale"
 Write-Host " Adresse IP publique : $ipPublique"
 Write-Host " Clé publique        : $valeurCle"
 Write-Host ''
-Write-Host ' Ports à ouvrir sur la box : TCP 21115 à 21119 et UDP 21116'
-Write-Host " Dossier du serveur  : $Dossier  (sauvegardez id_ed25519 : c'est la clé)"
+Write-Host ' Ports à ouvrir sur la box : TCP 21115 à 21117 et UDP 21116 (pas d''autres)'
+Write-Host " Dossier du serveur  : $Dossier"
+Write-Host ' Sauvegardez id_ed25519 sur une clé USB rangée en lieu sûr : sans lui, il faudrait'
+Write-Host ' reconfigurer tous les appareils. Ne l''envoyez jamais par message ou e-mail.'
 Write-Host '============================================================' -ForegroundColor Green
