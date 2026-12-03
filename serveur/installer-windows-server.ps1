@@ -97,6 +97,7 @@ foreach ($f in @('id_ed25519', 'id_ed25519.pub')) {
 icacls "$Dossier\*" /reset /T /Q | Out-Null
 
 Write-Host '==> Création des tâches de démarrage automatique'
+$ServiceLocal = ([Security.Principal.SecurityIdentifier]'S-1-5-19').Translate([Security.Principal.NTAccount]).Value
 foreach ($p in $Programmes) {
     $exe = Join-Path $Dossier "$p.exe"
     # Boucle : si le programme s'arrête, il est relancé 5 secondes plus tard.
@@ -107,7 +108,9 @@ foreach ($p in $Programmes) {
         -WorkingDirectory $Dossier
     $declencheur = New-ScheduledTaskTrigger -AtStartup
     # Compte limité « Service local » (S-1-5-19) : pas de droits administrateur.
-    $compte = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\LOCAL SERVICE' -LogonType ServiceAccount -RunLevel Limited
+    # Son nom dépend de la langue de Windows (NT AUTHORITY\LOCAL SERVICE en anglais,
+    # AUTORITE NT\SERVICE LOCAL en français) : on le retrouve à partir de son SID.
+    $compte = New-ScheduledTaskPrincipal -UserId $ServiceLocal -LogonType ServiceAccount -RunLevel Limited
     $reglages = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) `
         -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable `
         -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
