@@ -1,4 +1,4 @@
-package com.carriez.flutter_hbb
+package com.neadesk.app
 
 import android.content.Context
 import android.content.Intent

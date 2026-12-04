@@ -5,10 +5,13 @@
   <a href="#utiliser-neadesk">Utiliser</a> •
   <a href="#serveur-neadesk">Serveur</a> •
   <a href="#compiler">Compiler</a> •
+  <a href="#confidentialité">Confidentialité</a> •
   <a href="#licence">Licence</a>
 </p>
 
-NEADESK permet d'aider quelqu'un à distance, ou de se faire aider, en voyant et en contrôlant son écran. Il fonctionne sur **Windows** (PC) et **Android** (téléphones et tablettes).
+NEADESK permet d'aider quelqu'un à distance, ou de se faire aider, en voyant et en contrôlant son écran. Il fonctionne sur **Windows** (PC) et **Android** (téléphones et tablettes récents, 64 bits).
+
+NEADESK utilise son **propre serveur**, déjà intégré dans l’application : il n’y a rien à régler, il suffit d’installer et de lancer.
 
 La personne aidée garde toujours la main : chaque demande de connexion doit être acceptée sur son écran, elle choisit les autorisations (souris et clavier, fichiers, son…) et peut couper la session à tout moment.
 
@@ -28,6 +31,14 @@ Les versions de test se trouvent sur la page **[Releases → neadesk-test](https
 
 - **Windows** : avant d'installer une nouvelle version, quittez NEADESK (clic droit sur son icône près de l'horloge → Quitter).
 - **Android** : autorisez l'installation d'applications « de sources inconnues » quand le téléphone le demande.
+- **Android, version du 04/12/2026 et après** : l’application a changé d’identifiant interne (`com.neadesk.app`). **Désinstallez l’ancienne NEADESK** avant d’installer la nouvelle, sinon les deux apparaîtront. Le téléphone recevra un nouvel identifiant NEADESK.
+
+**Fonctions principales**
+
+- contrôle de l’écran, de la souris et du clavier ;
+- transfert de fichiers ;
+- **appel vocal** pendant la session (bouton **Appeler** dans la barre du haut ; la personne aidée clique sur **Décrocher**) ;
+- **discussion** : le dernier message reçu s’affiche en grand chez la personne aidée.
 
 ## Utiliser NEADESK
 
@@ -52,7 +63,9 @@ Pour que les connexions soient fluides, NEADESK s'appuie sur un serveur proche d
 - **hbbs** : l'annuaire, qui met les appareils en relation ;
 - **hbbr** : le relais, utilisé quand une connexion directe entre les deux appareils est impossible.
 
-Ce sont les programmes officiels et libres de [rustdesk-server](https://github.com/rustdesk/rustdesk-server). Ils tournent sur un PC du réseau (pour les tests) ou sur un serveur loué (VPS).
+Ce sont les programmes officiels et libres de [rustdesk-server](https://github.com/rustdesk/rustdesk-server). Le serveur NEADESK tourne sous **Windows Server 2025**.
+
+Une fois la session lancée, les deux appareils se parlent le plus souvent **en direct** : le serveur ne sert qu’à les mettre en relation (et à relayer si le direct est impossible). Si le serveur est coupé, une session déjà ouverte continue, mais aucune nouvelle connexion n’est possible.
 
 **Installation sur Windows Server** (2025, 2022, ou Windows 10/11) : copiez le dossier [`serveur/`](serveur/) sur le serveur, puis clic droit sur `INSTALLER-SERVEUR.cmd` → **Exécuter en tant qu’administrateur**. Le script installe hbbs et hbbr dans `C:\NeaDesk-serveur`, les fait démarrer avec Windows, ouvre le pare-feu et affiche la clé à mettre dans NEADESK.
 
@@ -62,14 +75,16 @@ Ce sont les programmes officiels et libres de [rustdesk-server](https://github.c
 
 **Sécurité** : les scripts vérifient l’empreinte SHA-256 des programmes téléchargés, n’acceptent que les appareils qui ont la clé du serveur (`-k _`), font tourner le serveur avec un compte sans droits administrateur et protègent la clé privée `id_ed25519`, qui ne doit jamais être publiée.
 
-**Réglage dans NEADESK** (sur chaque appareil) : Paramètres → Réseau → Serveur ID/Relais.
+**Serveur intégré à l’application** : l’adresse et la clé publique du serveur sont ajoutées au moment de la compilation, à partir de deux **secrets GitHub** du dépôt (Settings → Secrets and variables → Actions) :
 
-| Case | Valeur |
+| Secret | Contenu |
 |---|---|
-| Serveur ID | adresse du serveur (IP ou nom de domaine) |
-| Clé | contenu du fichier `id_ed25519.pub` créé par hbbs |
+| `RENDEZVOUS_SERVER` | adresse publique du serveur (IP ou nom de domaine) |
+| `RS_PUB_KEY` | contenu du fichier `id_ed25519.pub` créé par hbbs |
 
-Laissez les autres cases vides : le relais est trouvé automatiquement.
+Ces valeurs n’apparaissent jamais dans le code public. Pour changer de serveur : modifier les deux secrets puis relancer une compilation. Sans secrets, l’application utilise les serveurs publics de RustDesk.
+
+On peut toujours forcer un autre serveur à la main sur un appareil : Paramètres → Réseau → Serveur ID/Relais.
 
 ## Compiler
 
@@ -83,6 +98,8 @@ Les compilations se lancent à la main depuis l'onglet **Actions** du dépôt, e
 | **NEADESK Windows + Android** (`neadesk-win-android.yml`) | Windows x64 et Android 64 bits | ≈ 1 h |
 
 Une dernière étape renomme automatiquement les fichiers `rustdesk-*` en `neadesk-*` (script `.github/neadesk-renommer.sh`).
+
+Les deux secrets `RENDEZVOUS_SERVER` et `RS_PUB_KEY` doivent exister (voir [Serveur NEADESK](#serveur-neadesk)).
 
 ### Sur un PC Windows (interface seulement)
 
@@ -102,7 +119,13 @@ Pour une compilation complète du cœur Rust, voir la [documentation de RustDesk
 
 | Élément | Emplacement |
 |---|---|
-| Nom de l'application | `libs/hbb_common` (fork [neadesk_hbb_common](https://github.com/daganyigite/neadesk_hbb_common), branche `neadesk`) |
+| Nom de l'application, serveur intégré | `libs/hbb_common/src/config.rs` (fork [neadesk_hbb_common](https://github.com/daganyigite/neadesk_hbb_common), branche `neadesk`) |
+| Programme Windows (`neadesk.exe`) | `flutter/windows/CMakeLists.txt`, `flutter/windows/runner/Runner.rc` |
+| Identifiant Android (`com.neadesk.app`) | `flutter/android/app/build.gradle`, `flutter/android/app/src/main/kotlin/com/neadesk/app/` |
+| Liens affichés (site, téléchargement, confidentialité) | `flutter/lib/consts.dart` (`kNeadesk*`) |
+| Appel vocal | `flutter/lib/models/server_model.dart`, `chat_model.dart` |
+| Discussion (message en grand) | `flutter/lib/common/widgets/chat_page.dart` |
+| Scripts du serveur | `serveur/` |
 | Couleurs et styles de l'interface | `flutter/lib/desktop/widgets/neadesk_style.dart` |
 | Écran d'accueil (PC) | `flutter/lib/desktop/pages/desktop_home_page.dart`, `connection_page.dart` |
 | Fenêtre de demande entrante (PC) | `flutter/lib/desktop/pages/server_page.dart` |
@@ -113,6 +136,23 @@ Pour une compilation complète du cœur Rust, voir la [documentation de RustDesk
 
 Pour régénérer toutes les icônes après une modification du logo : rendre les SVG de `neadesk/sources/` en PNG 1024 px, puis lancer
 `php neadesk/generer_icones.php <dossier des PNG> .`
+
+### Noms techniques
+
+| | Windows | Android |
+|---|---|---|
+| Nom affiché | NEADESK | NEADESK |
+| Programme / identifiant | `neadesk.exe`, installé sous `C:\Program Files\NEADESK\NEADESK.exe` | `com.neadesk.app` |
+
+Certains noms internes restent ceux de RustDesk parce qu’ils ne se voient pas et que les changer casserait la compilation : la bibliothèque `librustdesk.dll` / `librustdesk.so`, le paquet Dart `flutter_hbb`, et les noms des dossiers de compilation (`rustdesk-unsigned-…`). La mention « Utilise la technologie RustDesk » est gardée volontairement (licence AGPL).
+
+## Confidentialité
+
+- NEADESK ne collecte aucune donnée personnelle et n’affiche aucune publicité.
+- Les sessions sont **chiffrées de bout en bout** : le serveur NEADESK met les appareils en relation, mais ne voit ni l’écran, ni les fichiers, ni les messages, ni le son.
+- Le serveur ne garde que ce qui est nécessaire pour mettre les appareils en relation (identifiant NEADESK et adresse IP de chaque appareil).
+- NEADESK ne contacte pas les serveurs de RustDesk pour chercher des mises à jour.
+- Chaque connexion doit être acceptée par la personne aidée, qui peut l’arrêter à tout moment.
 
 ## Licence
 

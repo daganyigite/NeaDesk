@@ -92,9 +92,9 @@ BEGIN
             VALUE "CompanyName", "NEADESK" "\0"
             VALUE "FileDescription", "NEADESK Remote Desktop" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "rustdesk" "\0"
+            VALUE "InternalName", "neadesk" "\0"
             VALUE "LegalCopyright", "NEADESK, based on RustDesk (AGPL-3.0) by Purslane Tech Pte. Ltd." "\0"
-            VALUE "OriginalFilename", "rustdesk.exe" "\0"
+            VALUE "OriginalFilename", "neadesk.exe" "\0"
             VALUE "ProductName", "NEADESK" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

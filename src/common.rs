@@ -1058,7 +1058,9 @@ pub fn is_modifier(evt: &KeyEvent) -> bool {
 }
 
 pub fn check_software_update() {
-    if is_custom_client() {
+    // NEADESK : pas de recherche de mise à jour chez RustDesk (sinon l app
+    // proposerait de télécharger RustDesk à la place de NEADESK).
+    if is_custom_client() || get_app_name() != "RustDesk" {
         return;
     }
     let opt = LocalConfig::get_option(keys::OPTION_ENABLE_CHECK_UPDATE);

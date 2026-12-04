@@ -6,6 +6,14 @@ import 'package:get/get.dart';
 
 export 'common/widgets/keyboard_shortcuts/shortcut_constants.dart';
 
+// NEADESK : adresses affichées dans l'application.
+const String kNeadeskWebsite = 'https://github.com/daganyigite/NeaDesk';
+const String kNeadeskWebsiteLabel = 'github.com/daganyigite/NeaDesk';
+const String kNeadeskDownload =
+    'https://github.com/daganyigite/NeaDesk/releases/tag/neadesk-test';
+const String kNeadeskPrivacy =
+    'https://github.com/daganyigite/NeaDesk#confidentialit%C3%A9';
+
 const int kMaxVirtualDisplayCount = 4;
 const int kAllVirtualDisplay = -1;
 
